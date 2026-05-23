@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Панель администратора{% endblock %}
+{% block content %}
+<div class="mb-3">
+    <h1 class="h3 mb-1">Панель администратора</h1>
+    <p class="text-muted mb-0">Просмотр всех заявок пользователей и изменение статусов.</p>
+</div>
+
+{% if applications %}
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-primary">
+                <tr>
+                    <th>Пользователь</th>
+                    <th>Курс</th>
+                    <th>Дата начала</th>
+                    <th>Оплата</th>
+                    <th>Статус</th>
+                    <th>Отзыв</th>
+                    <th>Действие</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for application in applications %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ application.user.full_name }}</div>
+                        <div class="small text-muted">{{ application.user.username }} · {{ application.user.phone }}</div>
+                    </td>
+                    <td>{{ application.course_name }}</td>
+                    <td>{{ application.start_date|date:'d.m.Y' }}</td>
+                    <td>{{ application.get_payment_method_display }}</td>
+                    <td><span class="badge text-bg-secondary">{{ application.get_status_display }}</span></td>
+                    <td>
+                        {% if application.review %}
+                            <span title="{{ application.review.text }}">{{ application.review.text|truncatechars:60 }}</span>
+                        {% else %}
+                            <span class="text-muted">Нет отзыва</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="post" action="{% url 'applications:admin_status_update' application.id %}" class="d-flex gap-2">
+                            {% csrf_token %}
+                            <select name="status" class="form-select form-select-sm">
+                                <option value="in_progress" {% if application.status == 'in_progress' %}selected{% endif %}>Идет обучение</option>
+                                <option value="completed" {% if application.status == 'completed' %}selected{% endif %}>Обучение завершено</option>
+                            </select>
+                            <button class="btn btn-sm btn-primary" type="submit">Сохранить</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-info">Заявок пока нет.</div>
+{% endif %}
+{% endblock %}

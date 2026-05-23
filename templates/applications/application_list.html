@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Мои заявки{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 mb-1">Мои заявки</h1>
+        <p class="text-muted mb-0">Здесь отображаются ранее созданные заявки и их актуальные статусы.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'applications:create' %}">Новая заявка</a>
+</div>
+
+{% if applications %}
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-primary">
+                <tr>
+                    <th>Курс</th>
+                    <th>Дата начала</th>
+                    <th>Способ оплаты</th>
+                    <th>Статус</th>
+                    <th>Отзыв</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for application in applications %}
+                <tr>
+                    <td>{{ application.course_name }}</td>
+                    <td>{{ application.start_date|date:'d.m.Y' }}</td>
+                    <td>{{ application.get_payment_method_display }}</td>
+                    <td><span class="badge text-bg-secondary">{{ application.get_status_display }}</span></td>
+                    <td>
+                        {% if application.review %}
+                            <span class="text-success">Отзыв оставлен</span>
+                        {% else %}
+                            <a class="btn btn-outline-primary btn-sm" href="{% url 'applications:review_create' application.id %}">Оставить отзыв</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-info">У вас пока нет заявок. Нажмите «Новая заявка», чтобы создать первую.</div>
+{% endif %}
+{% endblock %}
